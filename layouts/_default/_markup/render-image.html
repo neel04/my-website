@@ -17,9 +17,15 @@ and build the img class string as "img-tag1 img-tag2 ..."
 {{/* Use the computed classes on the rendered figure */}}
 <figure class="{{ $classes }}">
 
+  {{ $src := index $file_name_array 0 }}
+  {{ $svg := and (eq (path.Ext $src) ".svg") (.Page.Resources.Get (path.Clean $src)) }}
+  {{ if and $svg (strings.Contains $svg.Content "light-dark(") }}
+    {{ partial "diagram.html" (dict "svg" $svg "alt" .Text) }}
+  {{ else }}
     <div>
-        <img loading="lazy" alt="{{ .Text }}" src=" {{ $url }}">
+      <img loading="lazy" alt="{{ .Text }}" src="{{ $url }}">
     </div>
+  {{ end }}
 
     {{ with .Title }}
     <div class="caption-container">

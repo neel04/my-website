@@ -177,6 +177,17 @@ html[data-theme="light"] .img-dark { display: none !important; }
 .img-wide .img-container { width: min(88%, 920px); }
 .img-wide img { width: 93%; }
 
+/* Load both palettes together near the viewport so a switch needs no network round trip. */
+figure .diagram-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.diagram-pair img { grid-area: 1 / 1; height: auto; }
+[data-theme="dark"] .diagram-pair [data-palette="light"],
+[data-theme="light"] .diagram-pair [data-palette="dark"] { visibility: hidden; }
+
 /* Opt in white-backed figures with #paper in Markdown or class="img-paper".
    Lift near-white pixels to white so they blend into the page without a seam. */
 .img-paper img,
@@ -964,7 +975,7 @@ html[data-theme="dark"] .wandb-embed iframe {
     padding-right: 0;
   }
 
-  .img-full img { width: 100% !important; max-width: 100% !important; }
+  .img-wide .diagram-pair img { width: 100%; }
   .callout { padding: 0.85rem 1rem; }
   .observable-plot__mount { min-height: 0; }
 

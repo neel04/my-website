@@ -1,0 +1,11 @@
+{{- /* WebKit can keep an embedded SVG's original color scheme after a theme
+       change. Resolve draw.io's hex and rgb(a) color pairs at build time. */ -}}
+{{- $source := .svg.Content | replaceRE ` content="&lt;mxfile[^"]*"` "" -}}
+{{- $pair := `light-dark\((#[a-fA-F0-9]+|rgba?\([^)]+\)),\s*(#[a-fA-F0-9]+|rgba?\([^)]+\))\)` -}}
+<div class="diagram-pair">
+  {{- range $theme, $color := dict "light" "$1" "dark" "$2" }}
+    {{- $svg := replaceRE $pair $color $source | replaceRE "color-scheme: light dark" (printf "color-scheme: %s" $theme) }}
+    {{- $file := resources.FromString (printf "diagrams/%s-%s.svg" (md5 $source) $theme) $svg }}
+    <img loading="lazy" alt="{{ $.alt }}" src="{{ $file.RelPermalink }}" data-palette="{{ $theme }}">
+  {{- end }}
+</div>
