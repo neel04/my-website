@@ -320,14 +320,7 @@ Jax's compiler-centric approach however gives it a win in this department. `XLA`
 
 One only needs to implement a device backend for `XLA` to use, and it automatically takes care of the intermediate steps of extracting computation from graph as specified in a framework (Jax/TF/PyTorch), produce an HLO, and then eventually emit a lower-level IR that hardware backends can then execute during runtime.
 
-<figure>
-<div class="img-container">
-<img src="jax_platforms.png">
-</div>
-<figcaption>
-Jax's hardware compatibility matrix, as of <i>Aug 2024</i>
-</figcaption>
-</figure>
+{{< jax-platforms >}}
 
 This way makes it easier for hardware vendors to support their devices, as well as make the transition between devices more easier.
 

@@ -1,0 +1,40 @@
+{{- /* August 2024 snapshot from jax_platforms.png, transposed for narrow screens. */ -}}
+{{- $platforms := slice
+  (slice "Linux"        "x86_64"  "Yes" "Yes" "Yes" "Experimental" "N/A")
+  (slice "Linux"        "aarch64" "Yes" "Yes" "N/A" "No"           "No")
+  (slice "Mac"          "x86_64"  "Yes" "No"  "N/A" "No"           "Experimental")
+  (slice "Mac"          "ARM"     "Yes" "N/A" "N/A" "N/A"          "Experimental")
+  (slice "Windows"      "x86_64"  "Yes" "No"  "N/A" "No"           "N/A")
+  (slice "Windows WSL2" "x86_64"  "Yes" "Experimental" "N/A" "No"  "N/A")
+-}}
+<figure class="platforms" id="jax-platforms">
+  <table aria-labelledby="platforms-caption">
+    <thead>
+      <tr>
+        <th scope="col">Platform</th>
+        <th scope="col">CPU</th>
+        <th scope="col">NVIDIA GPU</th>
+        <th scope="col">Google TPU</th>
+        <th scope="col">AMD GPU</th>
+        <th scope="col">Apple GPU</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{ range $platforms }}
+        <tr>
+          <th scope="row">{{ index . 0 }} <span>{{ index . 1 }}</span></th>
+          {{ range after 2 . }}
+            <td data-support="{{ . }}">
+              {{- if eq . "Experimental" -}}
+                <span>Experimental</span><abbr title="Experimental">Exp.</abbr>
+              {{- else -}}
+                {{ . }}
+              {{- end -}}
+            </td>
+          {{ end }}
+        </tr>
+      {{ end }}
+    </tbody>
+  </table>
+  <figcaption id="platforms-caption">Jax’s hardware compatibility matrix, as of August 2024.</figcaption>
+</figure>

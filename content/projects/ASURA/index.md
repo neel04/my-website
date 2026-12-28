@@ -243,7 +243,7 @@ ASURA effectively utilizes best of both worlds, the standard pre-LN block for we
 There's very litte overhead in "un-sharing" the normalization layers, and yields substantial returns in the form of stability and slight performance boosts. Additionally, it doesn't complicate the architecture design substantially and is a relatively simple way to accomplish our goal, at the scales we work with.
 
 
-![Decoupled/Unshared LayerNorms](unshared_ln.svg#wide "Ensure each iteration is normalized uniquely.")
+![Decoupled/Unshared LayerNorms](unshared_ln.svg#wide#unshared-ln "Ensure each iteration is normalized uniquely.")
 
 
 Thus, equation $(2)$:
