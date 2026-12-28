@@ -7,7 +7,7 @@
 {{ if or .Site.Params.homeIntroTitle .Site.Params.homeIntroContent }}
 <div class="intro">
     {{ with .Site.Params.homeIntroTitle }}
-    <h1>{{ . }}</h1>
+    <h2>{{ . }}</h2>
     {{ end }}
 
     {{ with .Site.Params.homeIntroContent }}
@@ -23,7 +23,7 @@
     {{- range . }}
     <a href="{{ trim .url " " | safeURL }}" target="_blank"
         rel="noopener noreferrer me"
-        title="{{ (.title | default .name) | title }}">
+        title="{{ (.title | default .name) | title }}" aria-label="{{ .title | default .name }}">
         {{ partial "svg.html" . }}
     </a>
     {{- end }}
@@ -54,8 +54,7 @@
     {{ end }}
 
     {{ partial "pagination-controls.html" $paginator}}
-
-    {{ end }}
 </div>
+{{ end }}
 
 {{ end }}

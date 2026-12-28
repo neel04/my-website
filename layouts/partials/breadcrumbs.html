@@ -1,9 +1,8 @@
-{{ if .Site.Params.breadcrumbs }}
-<div class="breadcrumbs">
+{{ if and (.Param "breadcrumbs") .Ancestors }}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
     {{ range .Ancestors.Reverse }}
-    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-    <span class="breadcrumbs-separator"> > </span>
+      <a href="{{ .RelPermalink }}"><span aria-hidden="true">/</span>{{ if .IsSection }}{{ .Section }}{{ else }}{{ lower .LinkTitle }}{{ end }}</a>
     {{ end }}
-    <a class="breadcrumbs-current" href="{{ .RelPermalink }}">{{ .Title }}</a>
-</div>
+    <span aria-current="page"><span aria-hidden="true">/</span>{{ if .IsSection }}{{ .Section }}{{ else }}{{ .LinkTitle }}{{ end }}</span>
+  </nav>
 {{ end }}

@@ -1,9 +1,5 @@
 {{ define "main" }}
 
-{{/* Breadcrumbs */}}
-
-{{ partial "breadcrumbs.html" . }}
-
 <div {{ if .Param "autonumber" }} class="autonumber" {{ end }}>
 
   <div class="single-intro-container">
@@ -54,15 +50,23 @@
 
   {{ if .Param "toc" }}
   <aside class="toc">
-    <p><strong>Table of contents</strong></p>
-    {{ .TableOfContents }}
+    <details open>
+      <summary>Table of contents</summary>
+      {{ .TableOfContents }}
+    </details>
+    <script>
+      const wideScreen = matchMedia('(min-width: 1240px)');
+      const contents = document.querySelector('.toc details');
+      contents.open = wideScreen.matches;
+      wideScreen.addEventListener('change', event => { contents.open = event.matches; });
+    </script>
   </aside>
   {{ end }}
 
   {{/* Page content */}}
 
   <div class="single-content">
-    {{ .Content }}
+    {{ partial "inline-code.html" .Content }}
     {{ partial "comments.html" . }}
   </div>
 
@@ -75,13 +79,46 @@
   {{/* Back to top */}}
 
   {{ if not (.Param "hideBackToTop") }}
-  <div class="back-to-top">
-    <a href="#top">
-      back to top
-    </a>
-  </div>
+  <a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20V4m-7 7 7-7 7 7"/>
+    </svg>
+  </a>
+  <script>
+    (() => {
+      const link = document.querySelector('.back-to-top');
+      const observer = new IntersectionObserver(([entry]) => {
+        link.classList.toggle('is-visible', !entry.isIntersecting && entry.boundingClientRect.bottom < 0);
+      }, { rootMargin: '160px 0px 0px' });
+      observer.observe(document.querySelector('.single-intro-container'));
+    })();
+  </script>
   {{ end }}
 
 </div>
+
+{{ if .Param "toc" }}
+<script>
+  // Highlight the TOC entry for the section in view (visible in the wide-screen sidebar)
+  (() => {
+    const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+    const visible = new Set();
+    const update = () => {
+      const current = heads.find((h) => visible.has(h)) ||
+        [...heads].reverse().find((h) => h.getBoundingClientRect().top < 0);
+      links.forEach((a) => a.classList.toggle('is-active', !!current && byId.get(current.id) === a));
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      update();
+    }, { rootMargin: '0px 0px -70% 0px' });
+    heads.forEach((h) => io.observe(h));
+  })();
+</script>
+{{ end }}
 
 {{ end }}

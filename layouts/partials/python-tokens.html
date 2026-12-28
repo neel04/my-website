@@ -1,0 +1,6 @@
+{{- /* Chroma gives calls and receivers the generic name token. Use the
+       following punctuation to distinguish them without changing the source. */ -}}
+{{- . | replaceRE `<span class="n">([A-Z]\w*)</span>(<span class="p">\()` `<span class="nc">$1</span>$2`
+      | replaceRE `<span class="n">(\w+)</span>(<span class="p">\()` `<span class="nf">$1</span>$2`
+      | replaceRE `<span class="n">(\w+)</span>(<span class="o">\.)` `<span class="nn">$1</span>$2`
+      | safeHTML -}}

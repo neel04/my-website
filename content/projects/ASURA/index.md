@@ -5,14 +5,13 @@ toc: true
 readTime: true
 autonumber: false
 showTags: false
-hideBackToTop: true
 breadcrumbs: true
 date: "2025-10-10"
 math: true
 ---
 
-{{< wip title="Status" >}}
-This Worklog is **WIP**.
+{{< wip >}}
+This worklog is a **WIP**.
 Expect changes, as I acquire more compute and perform more experiments/ablations.
 {{< /wip >}}
 
@@ -42,7 +41,7 @@ But why should we focus on recursive architectures in the first place? we highli
 
 Conventional UTs however can be unstable, can diverge at scale and often don't utilize each recursive iteration to their full potential. In this work, we develop techniques to alleviate such problems and scale a real LLM to a substantial degree within the constraints of our academic budget. We empirically demonstrate improvements against strong baselines.
 
-## Related Work
+## Related work
 
 - **Recursive/parameter‑shared architectures**. Universal Transformers add depth‑wise sharing and ACT [^3]; Deep‑Equilibrium Networks adopt a fixed‑point, “infinite‑depth” view [^4]. Neural GPU demonstrates algorithmic generalization with techniques applied to convolutional networks [^5], while DTNet/Deep‑Thinking highlights the utility of the `recall` mechanism for enabling stability and OOD length extrapolation [^6]. Recently, there has been a rise in interest for hierarchial methods [^25] [^26] [^23] as well, which has proven to work well in simpler domains (i.e gridworlds or ARC-AGI) but their effectiveness in language modelling remains to be seen.
 
@@ -66,7 +65,7 @@ $$
 
 ## Method
 
-### Base Architecture
+### Base architecture
 
 We're using a [NanoGPT](https://github.com/karpathy/nanoGPT)/[Transformer++](https://arxiv.org/abs/2003.04974)-styled transformer.
 
@@ -117,7 +116,7 @@ $$
 
 However, this naive recursive formulation isn't optimal. Next, we derive the $\textit{ASURA}$ architecture starting from equation $(1)$.
 
-### Deep Residual
+### Deep residual
 
 One of the major problems with UTs is their lack of effectiveness across iterations. Prior work has demonstrated that ideally we should obtain a performance benefit $\propto \log({\text{depth}})$ [^12]. However, in practice that's hard to achieve. 
 
@@ -186,7 +185,7 @@ Metrics (accuracy/perplexity) and inference remain based on the **final** iterat
 {{< /note >}}
 
 
-### Parameter Relaxation
+### Parameter relaxation
 
 Another aspect of training large, recursive architectures is their limited flexibility. Unlike conventional transformers, UTs are constrained by construction. We seek to dynamically adjust the type of computation performed per iteration [^13]. Different iterations tend to target different subcircuits; LoRA‑style adapters provide iteration‑specific capacity.
 
@@ -234,7 +233,7 @@ Thus, integrating the adapter in our blocks, $\mathcal{B}_i$ looks like:
 
 ![Parameter relaxation](./asura_adapter.drawio.svg#full "Parameter relaxation via `ABBA` blocks")
 
-### Decoupled Per-iteration `LayerNorm`
+### Decoupled per-iteration `LayerNorm`
 
 Prior work [^3] [^5] [^6] typically does not design the architecture around `LayerNorm`s, assuming that recursing for $n$ iterations and optimization will handle normalization and scaling during training.
 However, activation statistics can drift across iterations (internal covariate shift), so per‑iteration normalization helps stabilize training [^27].
@@ -263,7 +262,7 @@ $$
 $$
 
 
-### Decoupled Post-`LayerNorm`
+### Decoupled post-`LayerNorm`
 
 We chose to go one step further — we place un-"shared" norms after **each layer/block** as well. Prior work would implicitly share these norms across iterations. Theoretically, however, it makes sense that activations for the same block at a different iteration might introduce some covariate shift and thus factoring it in might be beneficial for us.
 
@@ -284,7 +283,7 @@ In our sweeps, we didn't notice major performance improvements. However, for lar
   xLabel="Step"
   yLabel="Train/loss"
   showDots="false"
-  colors="oklch(0.537 0.228 309.389)"
+  colors="var(--plot-line-2)"
   yMax="4"
   yMin="1.9"
   xMin="0"
@@ -344,7 +343,7 @@ $$
 </div>
 
 
-## Notes on Efficiency
+## Notes on efficiency
 
 Since we're relying on simple Backpropagation-through-time (BPTT) for training an $i$‑iteration‑deep recursive architecture, this incurs memory costs on the order of $\approx \mathcal{O}(isbhL)$ [^20], where $s$ is the context length, $b$ is the batch size, $h$ is the hidden dimension size, and $L$ denotes the number of layers in the model.
 
@@ -431,49 +430,31 @@ Interestingly, one can observe that the ASURA models' validation loss starts sli
 
 We hypothesize that increasing the dataset size would yield an even larger performance delta since that'd effectively saturate the recursive LMs' increase expressiveness and capacity and encourage more robust generalization.
 
-
-
-**Randomly picked sample continuation**:
-
-<div class="gen-compare">
-  <div class="gen-compare__prompt">
-    <div class="gen-compare__eyebrow">Shared prompt</div>
-    <pre class="gen-compare__text">Saturday, March 22, 2008
-The Only Endorsement I Need
-The</pre>
+<figure class="gen-compare" id="sample-continuation">
+  <figcaption>Randomly picked sample continuation</figcaption>
+  <div class="gen-compare__frame">
+    <div class="gen-compare__prompt">
+      <span>Shared prompt</span>
+      <p>Saturday, March 22, 2008<br>The Only Endorsement I Need<br>The</p>
+    </div>
+    <div class="gen-compare__grid">
+      <section>
+        <h4>Baseline <small>350M</small></h4>
+        <p>only endorsement I need is the one that says, "I'm going to vote for you."<br>I'm not going to vote for you. I'm not going to vote for the Republican candidate. I'm not going to vote for the Democratic candidate. I'm not going to vote for the Republican candidate. I'm ...</p>
+      </section>
+      <section>
+        <h4>ASURA <small>350M (×3)</small></h4>
+        <p>only endorsement I need is a friend who is willing to stand up for me.<br>I was driving home from work one day and I stopped at a gas station. I was in the middle of a long drive and I needed a few gallons of gas. I pulled into the gas station and there was a man in the ...</p>
+      </section>
+    </div>
   </div>
-  <div class="gen-compare__grid">
-    <section class="gen-compare__panel" aria-label="Baseline continuation">
-      <div class="gen-compare__panel-head">
-        <div class="gen-compare__label gen-compare__label--baseline">Baseline</div>
-        <div class="gen-compare__badge">350M</div>
-      </div>
-      <div class="gen-compare__body">
-        <pre class="gen-compare__text">only endorsement I need is the one that says, "I'm going to vote for you."
-I'm not going to vote for you. I'm not going to vote for the Republican candidate. I'm not going to vote for the Democratic candidate. I'm not going to vote for the Republican candidate. I'm ...</pre>
-      </div>
-    </section>
-    <section class="gen-compare__panel" aria-label="ASURA continuation">
-      <div class="gen-compare__panel-head">
-        <div class="gen-compare__label gen-compare__label--asura">ASURA</div>
-        <div class="gen-compare__badge">350M (x3)</div>
-      </div>
-      <div class="gen-compare__body">
-        <pre class="gen-compare__text">only endorsement I need is a friend who is willing to stand up for me.
-I was driving home from work one day and I stopped at a gas station. I was in the middle of a long drive and I needed a few gallons of gas. I pulled into the gas station and there was a man in the ...</pre>
-      </div>
-    </section>
-  </div>
-  <div class="gen-compare__footer">
-    <p class="gen-compare__footer-title">Comparison</p>
-    <p>ASURA maintains more <i>coherency</i>, giving that "big model smell" which is missing from our baseline</p>
-  </div>
-</div>
+</figure>
 
+ASURA maintains more <i>coherency</i>, giving that "big model smell" which is missing from our baseline.
 
-### [WIP]
+### More results
 
-More results WIP
+More results are a work in progress.
 
 ---
 
@@ -492,7 +473,7 @@ Additionally, because of the way we've built our accelerators, we benefit from b
 
 Still, we recognize that this is a limitation especially if we wish to achieve results in a similar vein to Geiping et al. [^13]. Follow‑up work aims to address this limitation and allow UTs to extrapolate to OOD numbers of iterations.
 
-## Future Ideas?
+## Future ideas
 
 **Hierarchy:** One way to address this limitation is to incorporate a hierarchical component, inspired by HRM [^23], CTM [^24], HTM [^25].
 
@@ -528,13 +509,13 @@ We see that as a very promising direction and would hope that labs might be inte
 
 **More Recurrence**: Recurrence is a great prior. It forces representations and circuits to be modular, and increases parameter efficiency. However, RNNs are recurrent on the timestep axis - and UTs are recurrent depth-wise. Some works have already unified this idea (somewhat) but we can extend it to more axes and perhaps unlock some other capabilities/efficiency gains.
 
-# Appendix
+## Appendix
 
 Here we briefly describe the methodology we used to perform the experiments:
 
 Most of our time/compute was spent on hyperparameter tuning to compare various methods and evaluate their performance gain *w.r.t*. the baseline.
 
-We've tried our best to ensure that the runs are bug-free, and the results are as reproducible as possible. This has been much easier thanks to `JAX`'s explicit control over randomness and TPUs' static architecture.
+We've tried our best to ensure that the runs are bug-free, and the results are as reproducible as possible. This has been much easier thanks to `jax`'s explicit control over randomness and TPUs' static architecture.
 
 - We used a TPE (Tree-Structured Parzen Estimator [^21]) with a fixed seed to ensure reproducibility. This was deployed in conjunction with an aggressive `PercentilePruner` to keep only the top $25$-%ile of the runs and prune the rest.
 
@@ -549,15 +530,15 @@ We've tried our best to ensure that the runs are bug-free, and the results are a
 - We employ the stable version of cross‑entropy with PaLM-style z‑loss for mixed precision numerical stability.
 
 
-# Credits
+## Credits
 
 - [`TRC`](https://sites.research.google/trc/about/) (`TPU` Research Cloud Program) for sponsoring all the compute used for this project for its entire duration.
 
 - Google Developers Expert Program (for $1000 in `GCP` Cloud Credits)
 
-- Patrick Kidger especially, for developing Equinox, as well as the maintainers of the wider `JAX` ecosystem who work tirelessly to push forward scientific computing.
+- Patrick Kidger especially, for developing Equinox, as well as the maintainers of the wider `jax` ecosystem who work tirelessly to push forward scientific computing.
 
-# Citation
+## Citation
 
 If you found this technical report useful, you can cite us by:
 
@@ -571,7 +552,7 @@ If you found this technical report useful, you can cite us by:
 }
 ```
 
-# References
+## References
 
 [^1]: Vaswani et al. “Attention Is All You Need.” 2017. [link](https://arxiv.org/abs/1706.03762)
 

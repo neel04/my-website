@@ -1,0 +1,9 @@
+{{- $html := . -}}
+{{- range findRE `<code>[^<]+</code>` $html | uniq -}}
+  {{- $source := . | strings.TrimPrefix "<code>" | strings.TrimSuffix "</code>" | htmlUnescape -}}
+  {{- if findRE `[.(@:=+]` $source -}}
+    {{- $code := transform.Highlight $source "python" "hl_inline=true" | replaceRE `class="code-inline ` `class="chroma code-inline ` -}}
+    {{- $html = replace $html . (partial "python-tokens.html" $code) -}}
+  {{- end -}}
+{{- end -}}
+{{- $html | safeHTML -}}

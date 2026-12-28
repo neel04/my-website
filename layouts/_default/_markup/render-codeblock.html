@@ -1,0 +1,6 @@
+{{- $block := transform.HighlightCodeBlock . -}}
+{{- if in (slice "py" "python") .Type -}}
+  {{- partial "python-tokens.html" $block.Wrapped -}}
+{{- else -}}
+  {{- $block.Wrapped -}}
+{{- end -}}

@@ -211,7 +211,7 @@ async function renderPlot(node) {
   plot.style.height = "auto";
   plot.style.background = "var(--plot-bg)";
   plot.style.color = "var(--plot-fg)";
-  plot.style.fontFamily = "'IBM Plex Sans', sans-serif";
+  plot.style.fontFamily = "inherit";
 
   mount.replaceChildren(plot);
 

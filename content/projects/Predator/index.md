@@ -1,24 +1,23 @@
 ---
 title: "PrEDAtor"
-summary: "Pretrained Encoder-Decoder Archicture for Comma-200k"
+summary: "Pretrained Encoder-Decoder Architecture for Comma-200k"
 description: "Experiments to maximize segmentation performance on the Comma FSD dataset while keeping parameter count low."
 toc: false
 readTime: true
 autonumber: false
 showTags: false
-hideBackToTop: true
 breadcrumbs: true
 date: "2022-02-15"
 ---
 
-# Introduction
+## Introduction
 This is repo contains all the code I used in my various experiments exploring self-driving datasets like [Comma-10k](https://github.com/commaai/comma10k).
 
 Notably, I used some techniques to improve computattional efficiency of the models, allowing me to catch up in performance to the Comma10k Segmentation challenge's top score using nearly **half** the parameters.
 
 I created a subset of the official [Comma-2k19](https://github.com/commaai/comma2k19) dataset, called [Comma-200k](https://www.kaggle.com/datasets/neelg007/comma-200k) uploaded on Kaggle, with some basic filtering and preprocessing to make it easier to work with.
 
-# Experiments
+## Experiments
 
 A *highly* condensed summary of my experiments:
 
@@ -60,9 +59,9 @@ This shows promising results. I could slash upto `50%` of the model's parameter 
 
 Yielding a nearly `~45%` decrease in parameters with a (relatively) minor degradation in performance. I believe with a little hyperparameter tuning (this was only hand-tuned for a few runs due to resource constraints), I could get it to perform even better.
 
-![loss curve](tloss.png)
+![loss curve](tloss.png#paper)
 
 
-# Credits
+## Credits
 
 Thanks to Rosinality for providing such a wonderfully easy and elegant VQ-VAE-2 [implementation](https://github.com/rosinality/vq-vae-2-pytorch), Yassine Yousfi for his well-written codebase and excellent baseline which I forked, and of course [comma.ai](https://www.comma.ai) for generously open-sourcing all the datasets used.

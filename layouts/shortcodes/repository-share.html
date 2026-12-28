@@ -1,0 +1,35 @@
+{{- /* Approximate percentages read from image-1.png. The two boundaries
+       give Other from the top and TensorFlow from the bottom. Each step
+       spans three months, with Jan 2018 four months from the left edge. */ -}}
+{{- $other := slice 52 43 41 40 35 34 34 32 30 31 29 31 28 27 26 27 29 24 24 27 25 29 -}}
+{{- $tf := slice 31 33 33 32 35 35 31 28 26 25 22 21 21 17 14 13 11 11 8 7 6 4 -}}
+<figure class="repo-share" id="repository-share">
+  <figcaption>Share of research repositories by framework</figcaption>
+  <div class="repo-share__key" aria-hidden="true">
+    <span class="other">Other</span>
+    <span class="pytorch">PyTorch</span>
+    <span class="tensorflow">TensorFlow</span>
+  </div>
+  <div class="repo-share__plot">
+    <svg width="100%" height="100%" viewBox="0 0 63 100" preserveAspectRatio="none" role="img" aria-labelledby="share-title share-desc">
+      <title id="share-title">Repository share by framework and creation date</title>
+      <desc id="share-desc">From late 2017 to late 2022, PyTorch grew from about 17% to 67% of repositories, TensorFlow fell from 31% to 4%, and other frameworks fell from 52% to 29%. Values estimated from the original chart.</desc>
+      <rect class="other" width="63" height="100" />
+      <path class="pytorch" d="M0 100 {{ range $i, $v := $other }}L{{ mul $i 3 }} {{ $v }} {{ end }}V100Z" />
+      <path class="tensorflow" d="M0 100 {{ range $i, $v := $tf }}L{{ mul $i 3 }} {{ sub 100 $v }} {{ end }}V100Z" />
+    </svg>
+    {{/* Keep labels at their native font size as the plot scales. */}}
+    <svg width="100%" height="100%" aria-hidden="true">
+      {{ range $y := slice 0 25 50 75 100 }}
+        <line x2="100%" y1="{{ $y }}%" y2="{{ $y }}%" />
+        <text y="{{ $y }}%" dx="-0.7em" dy="0.35em" text-anchor="end">{{ sub 100 $y }}%</text>
+      {{ end }}
+      {{ range $i, $year := slice 2018 2019 2020 2021 2022 }}
+        {{ $x := div (mul 100.0 (add 4 (mul $i 12))) 63.0 }}
+        <line x1="{{ $x }}%" x2="{{ $x }}%" y2="100%" />
+        <text x="{{ $x }}%" y="100%" dy="1.7em" text-anchor="middle"><tspan>Jan&#160;</tspan>{{ $year }}</text>
+      {{ end }}
+    </svg>
+  </div>
+  <div class="repo-share__axis">Repository creation date</div>
+</figure>

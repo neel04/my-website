@@ -13,6 +13,15 @@
     {{ end }}
 </title>
 <link rel="shortcut icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
+<script>
+  // Apply the stored theme before first paint to avoid a light flash in dark mode
+  let theme = 'light';
+  try {
+    if (localStorage.getItem('theme') === 'dark') theme = 'dark';
+  } catch {}
+  document.documentElement.dataset.theme = theme;
+</script>
+<link rel="preload" href="{{ "fonts/ibm-plex-sans/ibm-plex-sans-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{ partialCached "head/css.html" . }}
 {{ partialCached "head/js.html" . }}
 {{ if or (.Params.math) (site.Params.math) }}

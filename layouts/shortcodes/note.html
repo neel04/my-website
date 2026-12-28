@@ -2,7 +2,7 @@
 {{- $icon := default "classic" (.Get "icon") -}}
 
 <div class="callout note" role="note" aria-label="{{ $title }}">
-  <div class="callout-icon" aria-hidden="true">
+  <div class="callout-title">
     {{- if eq $icon "simple" -}}
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="presentation" fill="currentColor">
         <path d="M9 18.5a.5.5 0 0 1 .5-.5h5a.5.5 0 1 1 0 1h-5a.5.5 0 0 1-.5-.5Zm0 2.5h6v1H9v-1Zm3-19a7 7 0 0 0-4.95 11.95c.58.58.95 1.02 1.2 1.7l.21.57h7.08l.21-.57c.25-.68.62-1.12 1.2-1.7A7 7 0 0 0 12 2Z"/>
@@ -15,13 +15,7 @@
         <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4" d="M9.75 20.2h4.5"/>
       </svg>
     {{- end -}}
+    {{ $title }}
   </div>
-  <div class="callout-content">
-    <span class="callout-title">{{ $title }}:</span>
-    <div class="callout-body">
-      {{- with .Inner -}}
-        {{ . | markdownify }}
-      {{- end -}}
-    </div>
-  </div>
+  <div class="callout-body">{{ .Inner | markdownify }}</div>
 </div>

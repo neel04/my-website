@@ -11,7 +11,6 @@ description = "Neel Gupta's Homepage"
 
 # Appearance settings
 theme = 'light'
-colorPalette = 'gruvebox'
 hideHeader = true
 
 # Intro on main page, content is markdown
@@ -51,6 +50,11 @@ url = "mailto:neelgupta04@outlook.com"
 [[params.social]]
 name = "linkedin"
 url = "https://www.linkedin.com/in/neel-gupta-b6236a331"
+
+[[params.social]]
+name = "camera"
+title = "Lomography"
+url = "https://www.lomography.com/homes/neel04"
 
 # Main menu pages
 [[params.menu]]

@@ -1,21 +1,21 @@
 ---
-title: "PyTorch is dead. Long live JAX."
-summary: "The future of Deep Learning frameworks"
+title: "PyTorch is dead. Long live Jax."
+linkTitle: "pytorch-rant"
+summary: "The future of deep learning frameworks"
 toc: true
 readTime: true
 autonumber: false
 showTags: false
-hideBackToTop: true
 breadcrumbs: true
 date: "2024-07-19"
 math: false
 ---
 
-**Assumed audience:** ML researchers who frequently work with `PyTorch`, but are interested in trying out `JAX` or have yet to be convinced.
+**Assumed audience:** ML researchers who frequently work with `torch`, but are interested in trying out `jax` or have yet to be convinced.
 
 ---
 
-# Introduction
+## Introduction
 
 Usually, people start these 'critiques' with a disclaimer that they are not trying to trash the framework, and talk about how it's a tradeoff. However, this is assumed - I'm not going to waste your time with that.
 
@@ -27,23 +27,23 @@ Ever since [LuaTorch](http://torch.ch/), PyTorch was supposed to be a "productio
 
 It wasn't meant to be deployed onto huge, distributed clusters comprising of thousands of interconnected nodes and GPUs and scale *well* in a fault-tolerant and robust matter.
 
-The guiding philosophy of `Torch` was never about scale - despite what their marketing may have you believe - but *flexibility*.
+The guiding philosophy of `torch` was never about scale - despite what their marketing may have you believe - but *flexibility*.
 
-In response to the rising need of a scalable and performant framework, DeepMind developed `JAX` to meet a simple goal:
+In response to the rising need of a scalable and performant framework, DeepMind developed `jax` to meet a simple goal:
 
-> "... Supporting state-of-the-art AI research [by] balancing rapid prototyping and quick iteration with the ability to deploy experiments at a scale ..."  - [`JAX` blogpost](https://arc.net/l/quote/cumgnsor)
+> "... Supporting state-of-the-art AI research [by] balancing rapid prototyping and quick iteration with the ability to deploy experiments at a scale ..."  - [`jax` blogpost](https://arc.net/l/quote/cumgnsor)
 
-This post is about convincing you how important this idea/philosophy is not only for Deep Learning, but for all scientfic computing that needs to happen at scale.
+This post is about convincing you how important this idea/philosophy is not only for deep learning, but for all scientfic computing that needs to happen at scale.
 
-I believe that all infrastructure built on `Torch` is just a huge pile of technical debt, that will haunt the field for a long, long time.
+I believe that all infrastructure built on `torch` is just a huge pile of technical debt, that will haunt the field for a long, long time.
 
-# The Philosophy
+## The philosophy
 
-PyTorch's philosophy has always, in some ways, been antithetical to that of Tensorflow's.
+PyTorch's philosophy has always, in some ways, been antithetical to that of TensorFlow's.
 
-Where `TF 1.x` tried to be a static but performant framework by making strong use of the `XLA` compiler, `PyTorch` instead focused on being dynamic, easily debuggable and pythonic.
+Where `TF 1.x` tried to be a static but performant framework by making strong use of the `XLA` compiler, `torch` instead focused on being dynamic, easily debuggable and Pythonic.
 
-Early on, the TF devs realized their mistakes when they came to realize how much the community hated the old `1.x` API, which was counter-intuitive and introduced anti-pythonic patterns that were difficult to grasp for beginners.
+Early on, the TF devs realized their mistakes when they came to realize how much the community hated the old `1.x` API, which was counter-intuitive and introduced anti-Pythonic patterns that were difficult to grasp for beginners.
 
 This prompted the core decision to use `Keras` as the main interface for TensorFlow and downplay the role of [`XLA`](https://en.wikipedia.org/wiki/Accelerated_Linear_Algebra) compiler that was at TF's core. The main focus was on cleaning up the frontend as much as possible.
 
@@ -68,20 +68,13 @@ Clearly, they understood that complexity is the enemy of productivity. Instead o
 
 Unsurprisingly, almost serious research moved to PyTorch:
 
-<figure>
-<div class="img-container">
-<img src="image-1.png">
-</div>
-<figcaption>
-PyTorch vs. Tensorflow usage in research repos
-</figcaption>
-</figure>
+{{< repository-share >}}
 
 But in 2021 [`GPT-3`](https://arxiv.org/abs/2005.14165) hit the scene and suddenly things started getting serious. All of a sudden, performance and scalability became the primary concern. 
 
-`PyTorch` accomodated for this rising demand *decently* well, but because it wasn't designed around this philosophy - slowly the debt starting catching up and the foundations started crumbling. It's hard to reconcile flexibility with performance. Clearly, a tradeoff needed to be made.
+PyTorch accomodated for this rising demand *decently* well, but because it wasn't designed around this philosophy - slowly the debt starting catching up and the foundations started crumbling. It's hard to reconcile flexibility with performance. Clearly, a tradeoff needed to be made.
 
-Either they could give their biggest and richest users exactly what they wanted - a clean & scalable ecosystem that prioritized performance - which would be a static-oriented `TF`-like design -  or they could try to hold on to what made `Torch` so special in the first place - being dynamic and "eager" at the expense of performance, and somehow delegate those large-scale workloads to an entirely seperate technological stack.
+Either they could give their biggest and richest users exactly what they wanted - a clean & scalable ecosystem that prioritized performance - which would be a static-oriented `TF`-like design -  or they could try to hold on to what made `torch` so special in the first place - being dynamic and "eager" at the expense of performance, and somehow delegate those large-scale workloads to an entirely seperate technological stack.
 
 So the devs, being the smart and rational engineers they are, choose an appropriate compromise which was . . . . to pursue both paths simultaneously. 
 
@@ -92,15 +85,15 @@ The new approach was ultimately a chaotic mishmash of competing features. You ha
 This lack of real long-term strategy is a serious issue.
 
 Take the `torch.compile` stack and the new [`DTensor`](https://github.com/pytorch/pytorch/blob/main/torch/distributed/_tensor/README.md) API as an example. The documentation is transparent about the inspiration for this feature. It tries to
-bring the sharding model of parallelization from `JAX` to `PyTorch`.
+bring the sharding model of parallelization from `jax` to `torch`.
 
 > ... When using `DTensor` in a [distributed] fashion it might be ... **slower** compared to existing solutions like DDP/FSDP. This is mainly because DDP/FSDP have a global view of the entire model ... [and can thus] optimize for data parallel specifically ... [whereas] DistributedTensor ... can only optimize within individual tensor operations.
 
 > To improve efficiency of `DTensor`-based data parallel training, we are exploring a **compiler-based** solution on top of `DTensor`.
 
-Leaning on the compiler is diametrically opposed to torch's dynamic philosophy - because at each step, you're restricted by the constraints placed by the compiler which you *must* obey.
+Leaning on the compiler is diametrically opposed to PyTorch's dynamic philosophy - because at each step, you're restricted by the constraints placed by the compiler which you *must* obey.
 
-`PyTorch` clearly doesn't want to commit to a compiler-centric philosophy (like `JAX`) but I don't see any good alternative solutions - and frankly, I doubt the devs do either.
+PyTorch clearly doesn't want to commit to a compiler-centric philosophy (like `jax`) but I don't see any good alternative solutions - and frankly, I doubt the devs do either.
 
 Instead, what you end up getting getting is a fragmented suite of tools that're barely usable without significant dev-hours sunk in just setting them up and coaxing them to work with each other.
 
@@ -117,26 +110,26 @@ So what is the competition's solution to this problem?
 
 ## Compiler-driven development
 
-`JAX` leverages TensorFlow's formidable compiler stack, [`XLA`](https://en.wikipedia.org/wiki/Accelerated_Linear_Algebra). `XLA` is a pretty powerful compiler, but the beauty is that it's all abstracted away for the end user.
+Jax leverages TensorFlow's formidable compiler stack, [`XLA`](https://en.wikipedia.org/wiki/Accelerated_Linear_Algebra). `XLA` is a pretty powerful compiler, but the beauty is that it's all abstracted away for the end user.
 For any function you have, as long as the function is **pure** (more on this later) you can use the simple `@jax.jit` decorator to JIT compile your function and make it available to `XLA`.
 
-You can `jit` any JAX code - `XLA` handles the rest. This is what makes JAX such a great framework for scientific computing - its effectively an eDSL built entirely around `XLA`. The compiler handles and abstracts away a lot of the heavy lifting for us - verifying that the generated graph is correct,
-`GSPMD` partitioner that handles the auto-parallelization w/ sharding in JAX, the graph optimizations, operator and kernel fusion, Latency hiding Scheduling, overlapping asynchronous comms, codegeneration to other backends such as [`triton`](https://openai.com/index/triton/) etc.
+You can `jit` any Jax code - `XLA` handles the rest. This is what makes Jax such a great framework for scientific computing - its effectively an eDSL built entirely around `XLA`. The compiler handles and abstracts away a lot of the heavy lifting for us - verifying that the generated graph is correct,
+`GSPMD` partitioner that handles the auto-parallelization w/ sharding in Jax, the graph optimizations, operator and kernel fusion, latency hiding scheduling, overlapping asynchronous comms, codegeneration to other backends such as [`triton`](https://openai.com/index/triton/) etc.
 are all handled by `XLA` behind the scenes.
 
-This is a powerful approach. As long as your code obeys some simple JAX restrictions, `XLA` does this automatically for you. For example, you don't need `torch.distributed.barrier()` and other comms primitives when doing parallelization.
+This is a powerful approach. As long as your code obeys some simple Jax restrictions, `XLA` does this automatically for you. For example, you don't need `torch.distributed.barrier()` and other comms primitives when doing parallelization.
 DDP support is as simple as:
 
 ```py
 # Create a Sharding object to distribute a value across devices:
 sharding = PositionalSharding(mesh_utils.create_device_mesh((8,)))   
-x = JAX.random.normal(JAX.random.key(0), (8192, 8192))
-y = JAX.device_put(x, sharding.reshape(4, 2))
+x = jax.random.normal(jax.random.key(0), (8192, 8192))
+y = jax.device_put(x, sharding.reshape(4, 2))
 ```
 
-which you can also visualize with the built in utilities:
+You can also visualize this with the built-in utilities:
 ```py
->>> JAX.debug.visualize_array_sharding(z)
+>>> jax.debug.visualize_array_sharding(z)
 
 +---------------------+
 |  TPU 0   |  TPU 1   |
@@ -150,61 +143,61 @@ which you can also visualize with the built in utilities:
 ```
 
 `XLA`'s approach is that computation follows sharding. Therefore, if the input array is sharded across some axis, `XLA` handles that automatically for any downstream computation. No other code changes needed.
-No need to add communication collections or anything. `Pytorch` on the other hand requires a ton of boilerplate and modifications just to get a basic DDP setup working correctly.
+No need to add communication collections or anything. PyTorch on the other hand requires a ton of boilerplate and modifications just to get a basic DDP setup working correctly.
 
-This idea of "compiler driven development" is similar to how rust's compiler works - helping you write better, cleaner code without worrying about a lot of mundane things.
+This idea of "compiler driven development" is similar to how Rust's compiler works - helping you write better, cleaner code without worrying about a lot of mundane things.
 
 You focus on the computation, the compiler does the rest.
 
 I believe that comitting to a philosophy gives a framework a certain design skeleton and structure, that can simplify the code and create a smooth and wondeful experience for a developer. 
 
-Which is why I'm unhappy with the choice made by the `PyTorch` devs to integrate and rely on a compiler stack for the cool new features rather than keeping the core philosophy of *flexibility* and *freedom* alive. 
+Which is why I'm unhappy with the choice made by the `torch` devs to integrate and rely on a compiler stack for the cool new features rather than keeping the core philosophy of *flexibility* and *freedom* alive.
 
-For example, according to the official [roadmap](https://pytorch.org/blog/pytorch-2.0-xla-path-forward/) for `PyTorch` `2.x`, they clearly outline their long-term plans of fully integrating `XLA` with `Torch`:
+For example, according to the official [roadmap](https://pytorch.org/blog/pytorch-2.0-xla-path-forward/) for `torch` `2.x`, they clearly outline their long-term plans of fully integrating `XLA` with `torch`:
 
 > "PyTorch/`XLA` is set to migrate to the open source `OpenXLA` as its **default** downstream compiler"
 
-This is an awful idea. It's like saying that shoehorning C++ code in the rust compiler, would somehow be a better experience than using rust itself.
+This is an awful idea. It's like saying that shoehorning C++ code in the Rust compiler, would somehow be a better experience than using Rust itself.
 
-Torch simply wasn't *designed* around `XLA`, unlike `JAX`. The reason `JAX`'s' ecosystem is so much more stable and well-integrated is precisely because they uphold it's core values rather than working around them.
+PyTorch simply wasn't *designed* around `XLA`, unlike `jax`. The reason `jax`'s ecosystem is so much more stable and well-integrated is precisely because they uphold it's core values rather than working around them.
 
-If, god forbid, `Pytorch` does end up going with the plan and commits to an `XLA` based compiler stack, then wouldn't the ideal framework be the one that was *specifically* designed and built around it, as opposed to the one where it has just been crammed in with little thought and care? 
+If, god forbid, `torch` does end up going with the plan and commits to an `XLA` based compiler stack, then wouldn't the ideal framework be the one that was *specifically* designed and built around it, as opposed to the one where it has just been crammed in with little thought and care?
 
-And even **if** `Pytorch` ends up pursuing a 'multi-backend' approach, wherein you would be able choose whatever compiler backend you wish, wouldn't that worsen the fragmentation problem and absolutely nuke the API, as it tries to respect the restrictions of every compiler stack?
+And even **if** `torch` ends up pursuing a 'multi-backend' approach, wherein you would be able choose whatever compiler backend you wish, wouldn't that worsen the fragmentation problem and absolutely nuke the API, as it tries to respect the restrictions of every compiler stack?
 
-This isn't just baseless theorizing either — look at `Torch/XLA`. Anyone who's ever dared to use it on TPUs suffers from a PTSD so severe that they're eligible for benefits. The mere sight of "XLA" sends them into a state of cold sweat and nightmares to the caffeine-fuelled days spent debugging hundred-line `XLA` errors. The only path to recovery at such moments is to reassure the victim that they'll always have their GPUs, and an `A100` may be placed beside them for emotional support.
+This isn't just baseless theorizing either — look at `torch/XLA`. Anyone who's ever dared to use it on TPUs suffers from a PTSD so severe that they're eligible for benefits. The mere sight of "XLA" sends them into a state of cold sweat and nightmares to the caffeine-fuelled days spent debugging hundred-line `XLA` errors. The only path to recovery at such moments is to reassure the victim that they'll always have their GPUs, and an `A100` may be placed beside them for emotional support.
 
 ## Multi-backend is doomed
 
-`Pytorch`'s root problem is that it tries to do everything at once and fails miserably.
+PyTorch's root problem is that it tries to do everything at once and fails miserably.
 
 The "multi-backend" design decision makes this problem exponentially worse. In *theory*, it sounds like an amazing idea to be able to choose whichever stack you prefer - but in reality, its a tangled mess of obscure tracebacks and incompatibility issues.
 
-It's not that its *hard* to get these backends working. Rather, there are some constraints that these backends expect which are hard to mesh with the flexible and pythonic API of `PyTorch`.
+It's not that its *hard* to get these backends working. Rather, there are some constraints that these backends expect which are hard to mesh with the flexible and Pythonic API of `torch`.
 
-There's a tradeoff between keeping most of the API consistent vs. obeying the restrictions of the backends you leverage. As a result, the devs are seeking to rely more on codegen (say converting torch code to `triton` which then you can manually work with and leverage it's compiler & JIT stack)
+There's a tradeoff between keeping most of the API consistent vs. obeying the restrictions of the backends you leverage. As a result, the devs are seeking to rely more on codegen (say converting PyTorch code to `triton` which then you can manually work with and leverage it's compiler & JIT stack)
 as opposed to actually integrating/comitting to a single backend - which is arguably the worse option for `torch`.
  
 Every decision `torch` takes somehow always feels like a compromise because it refuses to make meaningful tradeoffs. There's no coherence, no overall strategy. It ends up feeling more like a mishmash of features that don't mesh well together and ultimately cause a lot of frustration for the user.
 
 There is no faster way to kill an ecosystem.
 
-IMHO PyTorch should not follow the `JAX` "integrated compiler and backend" approach for a very simple reason: Jax was explcitly designed from the ground up to work **with** `XLA`. Not **against** it. That is why `TensorFlow` never really took off, and why it's attempts at integrating `Keras` crashed and burned.
+IMHO PyTorch should not follow the `jax` "integrated compiler and backend" approach for a very simple reason: Jax was explcitly designed from the ground up to work **with** `XLA`. Not **against** it. That is why `TensorFlow` never really took off, and why it's attempts at integrating `Keras` crashed and burned.
 
-Your strategy simply cannot be to just replace the entire `PyTorch` frontend with `JAX`'s, because then you just have a shittier version of `JAX`! It's virtually impossible to come up with a neat, functional API based on `XLA` that's somehow better than `JAX`'s, and carries on `Torch`'s flexible nature.
+Your strategy simply cannot be to just replace the entire `torch` frontend with `jax`'s, because then you just have a shittier version of `jax`! It's virtually impossible to come up with a neat, functional API based on `XLA` that's somehow better than `jax`'s, and carries on `torch`'s flexible nature.
 
-I don't blame the devs for trying new and different ideas - those are always welcome. However, if they want `PyTorch` to stand the test of time, more focus has to be put in shoring up the foundations than shipping shiny new features that immediately crumble outside ideal tutorial conditions.
+I don't blame the devs for trying new and different ideas - those are always welcome. However, if they want `torch` to stand the test of time, more focus has to be put in shoring up the foundations than shipping shiny new features that immediately crumble outside ideal tutorial conditions.
 
-## Fragmentation & Functional Programming
+## Fragmentation & functional programming
 
-`JAX` has a "functional" API. Earlier, I mentioned that `JAX` functions have to be pure (i.e they cannot have any global side effect. Just like mathematical functions, given the same data the function will always return the same output no matter the context of it's execution.)
+Jax has a "functional" API. Earlier, I mentioned that `jax` functions have to be pure (i.e they cannot have any global side effect. Just like mathematical functions, given the same data the function will always return the same output no matter the context of it's execution.)
 
-This design philosophy is what makes `JAX` stand out. Due to the functional roots of `JAX`, `JAX` functions are often composable and interoperate well with each other. It reduces the development complexity as functions are defined with specific signatures and a well-defined,
+This design philosophy is what makes `jax` stand out. Due to the functional roots of `jax`, `jax` functions are often composable and interoperate well with each other. It reduces the development complexity as functions are defined with specific signatures and a well-defined,
 concrete task. If the types are respected, then the function is guranteed* to work out-of-the-box.
 
-This is well suited to the kinds of workloads that one needs in scientific computing. In Deep Learning especially, since NNs are just a static functions, this functional paradigm makes writing even complex codebases easy.
+This is well suited to the kinds of workloads that one needs in scientific computing. In deep learning especially, since NNs are just a static functions, this functional paradigm makes writing even complex codebases easy.
 
-For example, let's look at the `optax` API from the `JAX` ecosystem.
+For example, let's look at the `optax` API from the `jax` ecosystem.
 
 Due to the functional approach, `optax` has what we call a "chain" that involves a bunch of functions sequentially applied on the gradients. So the fundamental building blocks are `GradientTransformation`s. 
 
@@ -234,7 +227,7 @@ optimiser = optax.chain(
 )
 ```
 
-A similar approach goes for combining optimizers, meta-learning approaches, gradient accumulation etc. It's simply much more cleaner than `PyTorch`.
+A similar approach goes for combining optimizers, meta-learning approaches, gradient accumulation etc. It's simply much more cleaner than `torch`.
 
 Another cool consequence of a functional design is `vmap`. This stands for 'vectorized' map which accurately describes what it does. You can `map` anything and as long as its a `vmap`, then `XLA` will automatically fuse and optimize it.
 
@@ -269,18 +262,18 @@ In the functional world, as long as you respect the purity constraints and have 
 With `torch` however, there is a non-trivial chance that whatever stack you use - say doing `FSDP + multi-node + torch.compile + ...`
 something will *always* break due to the sheer complexity involved. Multiple things have to work correctly together, and if any component fails due to edge case, then you would be debugging till 3 a.m. 
 
-And because there would **always** be bugs that weren't caught during development simply because it's not possible to test each and every combination of the dozens of features `Pytorch` offers, It's simply impossible to write code that works well without significant effort.
+And because there would **always** be bugs that weren't caught during development simply because it's not possible to test each and every combination of the dozens of features `torch` offers, it's simply impossible to write code that works well without significant effort.
 
-This has meant that the `torch` ecosystem has become very bloated and buggy - things don't interoperate well together, so contributors often come up with new libraries and frameworks to solve specific issues (like say HuggingFace's `accelerate` for distributed training)
-which in turn aren't designed to interface with other such "solutions" due to having no shared abstraction, so it quickly devolves into a mess of dependencies and `requirements.txt` and a training loop that looks like it was the scene of Guido Van Rossum's murder.
+This has meant that the `torch` ecosystem has become very bloated and buggy - things don't interoperate well together, so contributors often come up with new libraries and frameworks to solve specific issues (like say Hugging Face's `accelerate` for distributed training)
+which in turn aren't designed to interface with other such "solutions" due to having no shared abstraction, so it quickly devolves into a mess of dependencies and `requirements.txt` and a training loop that looks like it was the scene of Guido van Rossum's murder.
 
 I'd go on to say from my anecdotal experience about 70-80% of those GitHub issues or forum discussions are simply due to various libraries erorring out on each other.
 
-Unfortunately, few solutions exist to fix it. This is very much an OOP as well as a design problem. I *think* having a fundamental, `PyTorch`~y object (like `JAX`'s `PyTree`) might've helped build a common base for abstraction, but I'm not an SWE so I'm not sure how much it'd have *really* helped.
+Unfortunately, few solutions exist to fix it. This is very much an OOP as well as a design problem. I *think* having a fundamental, `torch`~y object (like `jax`'s `PyTree`) might've helped build a common base for abstraction, but I'm not an SWE so I'm not sure how much it'd have *really* helped.
 
-Nor can you just adopt a functional programming paradigm, at which point you'd have converged to a worse version of `JAX` while breaking all backwards compatibility for every existing `torch` codebase.
+Nor can you just adopt a functional programming paradigm, at which point you'd have converged to a worse version of `jax` while breaking all backwards compatibility for every existing `torch` codebase.
 
-The way I see it - `PyTorch` is well and truly fucked in this department.
+The way I see it - `torch` is well and truly fucked in this department.
 
 ## Reproducibility 
 
@@ -295,7 +288,7 @@ I believe such oversights are usually because of laziness/carelessness than mali
 
 ### Seeding
 
-`torch`'s handling of something as simple as seeding is... not ideal. Typically, you'd have to do:
+PyTorch's handling of something as simple as seeding is... not ideal. Typically, you'd have to do:
 
 ```py
 import torch
@@ -308,22 +301,22 @@ torch.use_deterministic_algorithms(True)
 torch.utils.deterministic.fill_uninitialized_memory(True)
 ```
 
-Which let's be honest, isn't really the end of the world coming at barely half a dozen loc - But on the flipside, is easily forgettable/misconfigured especially in the heat of deadlines.
+Which let's be honest, isn't really the end of the world coming at barely half a dozen loc - but on the flipside, is easily forgettable/misconfigured especially in the heat of deadlines.
 
 I've personally known researchers who set the seeds in the wrong file at the wrong place and they weren't even used by `torch` at all - instead, were just silently ignored, thus invalidating all their experiments. (That researcher was me)
 
-`JAX` on the other hand forces you to create an explicit `key` which gets passed to any function that required randomness. This approach completely eliminates this problem as the RNG at all points is statically seeded. And because `jax` has its own version
-of numpy (`jax.numpy`) you don't need to remember to seed it seperately.
+Jax on the other hand forces you to create an explicit `key` which gets passed to any function that required randomness. This approach completely eliminates this problem as the RNG at all points is statically seeded. And because `jax` has its own version
+of NumPy (`jax.numpy`) you don't need to remember to seed it seperately.
 
 This is a small fry - but I feel such small QoL decisions can end up making the whole framework's UX a whole lot better.
 
 ### Portability
 
-One of the biggest banes of using torch codebases is the lack of portability - codebases written for running on CUDA/GPUs don't really work well when run on non-Nvidia hardware like TPUs, NPUs, AMD GPUs etc.
+One of the biggest banes of using PyTorch codebases is the lack of portability - codebases written for running on CUDA/GPUs don't really work well when run on non-NVIDIA hardware like TPUs, NPUs, AMD GPUs etc.
 
-Worse, it's hard to port torch code written for 1x (one) node and port it to be multi-node. Multi-node often involves dozens of dev-hours and substantial code changes to manually integrate it in the correct places. Unsurprisingly, this quickly devolves into a horror story of errors, crashes and incorrect comms that leech performance.
+Worse, it's hard to port PyTorch code written for 1x (one) node and port it to be multi-node. Multi-node often involves dozens of dev-hours and substantial code changes to manually integrate it in the correct places. Unsurprisingly, this quickly devolves into a horror story of errors, crashes and incorrect comms that leech performance.
 
-`JAX`'s compiler-centric approach however gives it a win in this department. `XLA` handles switching between device backends for us - and it already works well out-of-the-box on GPUs/TPUs/multi-node/multi-slice with minimal to no code changes. (Support for AMD GPUs is also coming, however anecdotally it's not in a great place right now - which seems more reflective of AMD than `XLA`.)
+Jax's compiler-centric approach however gives it a win in this department. `XLA` handles switching between device backends for us - and it already works well out-of-the-box on GPUs/TPUs/multi-node/multi-slice with minimal to no code changes. (Support for AMD GPUs is also coming, however anecdotally it's not in a great place right now - which seems more reflective of AMD than `XLA`.)
 
 One only needs to implement a device backend for `XLA` to use, and it automatically takes care of the intermediate steps of extracting computation from graph as specified in a framework (Jax/TF/PyTorch), produce an HLO, and then eventually emit a lower-level IR that hardware backends can then execute during runtime.
 
@@ -338,16 +331,16 @@ Jax's hardware compatibility matrix, as of <i>Aug 2024</i>
 
 This way makes it easier for hardware vendors to support their devices, as well as make the transition between devices more easier.
 
-I think this is an often overlooked, but important issue. Not everyone has access to the same hardware, so codebases that are portable across different types of hardware can be a small step towards making Deep Learning more accessible to beginners/intermediates as well as preventing a lot of frustration.
+I think this is an often overlooked, but important issue. Not everyone has access to the same hardware, so codebases that are portable across different types of hardware can be a small step towards making deep learning more accessible to beginners/intermediates as well as preventing a lot of frustration.
 
-### Auto Scaling
+### Auto scaling
 
 This point ties in with the idea of portability. Codebases that can *autoscale* well on their own are massively helpful during reproduction. In an ideal case, this should happen automatically with minimal code changes, unfetterd by networking boundaries.
 
-As we've come to expect, `JAX` does this well. When writing `JAX` code, you don't need to specify communication primitives or do `torch.distributed.barrier()` everywhere - `XLA` automatically inserts that for us, taking the available hardware in account.
+As we've come to expect, `jax` does this well. When writing `jax` code, you don't need to specify communication primitives or do `torch.distributed.barrier()` everywhere - `XLA` automatically inserts that for us, taking the available hardware in account.
 
-This philosophy means that whatever devices `JAX` can *detect* are automatically used, irrespective of networking, topology, configuration etc. You do not need to specify ranks or a central co-ordinator host.
-`JAX` automagically synchronizes and stages all the computations for you, as well as apply optimization passes to maximize asynchronous execution of the kernels and minimize latency.
+This philosophy means that whatever devices `jax` can *detect* are automatically used, irrespective of networking, topology, configuration etc. You do not need to specify ranks or a central co-ordinator host.
+Jax automagically synchronizes and stages all the computations for you, as well as apply optimization passes to maximize asynchronous execution of the kernels and minimize latency.
 
 All a person has to do is specify the sharding of the tensors you want to distribute across, such as sharding the batch dimension of the input arrays and due to `XLA`'s "computation follows sharding" approach, it automatically figures out the rest. This is due to the [GSPMD](https://arxiv.org/abs/2105.04663) partitioner in the XLA compiler stack.
 
@@ -356,21 +349,21 @@ This is really powerful, as experiments that have been validated at scale can be
 I feel this could help in discovery of forgotten ideas more easily, and encourage the field to be more '[bitter](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)' - as ideas could be easily tested as a function at bigger scales with minimal effort, thus incentivizing such experiments. 
 
 
-## The Cons
+## The cons
 
 
-I have been disproportionately covering only the problems plaguing torch so far. But it's not all roses with `JAX` either. There are a few major concerns that I wish are given far more attention among `JAX/XLA` devs:
+I have been disproportionately covering only the problems plaguing PyTorch so far. But it's not all roses with `jax` either. There are a few major concerns that I wish are given far more attention among `jax/XLA` devs:
 
 ### Governance structure 
 
-Currently, `XLA` is under TF governance, and while talk has been made of establishing a seperate organizing body to manage all affairs, similar to torch, not much concrete efforts have been made - atleast publicly.
+Currently, `XLA` is under TF governance, and while talk has been made of establishing a seperate organizing body to manage all affairs, similar to PyTorch, not much concrete efforts have been made - atleast publicly.
 
-Unfortunately, there isn't a lot of trust in Google at the moment due to its reputation to axe unpopular products. Now, `JAX` is technically a DeepMind project and of core significance to Google's entire AI push, but still I feel that having a seperate governing body would be of great long-term benefit for the ecosystem as a whole
+Unfortunately, there isn't a lot of trust in Google at the moment due to its reputation to axe unpopular products. Now, `jax` is technically a DeepMind project and of core significance to Google's entire AI push, but still I feel that having a seperate governing body would be of great long-term benefit for the ecosystem as a whole
 by providing guidance to the development of the project. 
 
 This would give it a concrete structure, and decouple it with Google's infamous bureaucracy - thus avoiding a whole host of problems in a single sweep.
 
-I don't think `JAX` necessary *needs* an official structure of this sort, but rather it'd be nice to have a gurantee that `JAX` development will take place for a long time regardless of Google upper-management's decisions.
+I don't think `jax` necessary *needs* an official structure of this sort, but rather it'd be nice to have a gurantee that `jax` development will take place for a long time regardless of Google upper-management's decisions.
 
 It would definitely help its case in adoption among companies and big labs as well, who are hesitant to spend resources incorporating tools that might stop being maintained at some point.
 
@@ -389,7 +382,7 @@ I understand that this is resource intensive, which could be better directed els
 
 ### Coalescing ecosystem
 
-For various reasons outside the scope of this blog, I heartily dislike `flax`. It's a bane on the `JAX` ecosystem. It has an unintuitive API, terse syntax and is absolutely hell for beginners transitioning from `PyTorch`.
+For various reasons outside the scope of this blog, I heartily dislike `flax`. It's a bane on the `jax` ecosystem. It has an unintuitive API, terse syntax and is absolutely hell for beginners transitioning from `torch`.
 
 Just use `equinox`.
 
@@ -397,13 +390,13 @@ There have been attempts to fix `flax`'s shortcomings from the dev team, namely 
 
 However, I think it's ultimately a waste of time. If you want an `equinox`-styled API, then just use `equinox`. There isn't a lot `flax` does especially better that's hard to replicate with `equinox`. Plus, having little to no abstraction makes implementing things in `equinox` much easier and faster.
 
-Right now, a lot of the `JAX` ecosystem is designed around `flax`. `equinox`, because it fundamentally interfaces with `PyTree`s is cross-compatible with all libraries, however you do have to do a little `eqx.partition`-ing and `filter`-ing, which can be a bit annoying.
+Right now, a lot of the `jax` ecosystem is designed around `flax`. `equinox`, because it fundamentally interfaces with `PyTree`s is cross-compatible with all libraries, however you do have to do a little `eqx.partition`-ing and `filter`-ing, which can be a bit annoying.
 
-I want to change the status quo. It should be the other way around - `equinox` should have first class support everywhere. Considering its popularity, I think this decision would objectively make thigns easier for the vast majority of serious `JAX` users and big codebases.
+I want to change the status quo. It should be the other way around - `equinox` should have first class support everywhere. Considering its popularity, I think this decision would objectively make thigns easier for the vast majority of serious `jax` users and big codebases.
 
-I know this is a controversial opinion simply because a lot of resources have been poured into `flax` - But this is classic [sunk-cost fallacy](https://en.wikipedia.org/wiki/Sunk_cost). `equinox` just does it better, in the way a `JAX` framework should always have been like. It may not be perfect, but its better than the alternatives by a mile.
+I know this is a controversial opinion simply because a lot of resources have been poured into `flax` - but this is classic [sunk-cost fallacy](https://en.wikipedia.org/wiki/Sunk_cost). `equinox` just does it better, in the way a `jax` framework should always have been like. It may not be perfect, but its better than the alternatives by a mile.
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="eqxvsflax.png">
 </div>
@@ -412,9 +405,9 @@ I know this is a controversial opinion simply because a lot of resources have be
 </figcaption>
 </figure>
 
-It's good to see that maintainers of the `JAX` ecosystem are realizing the popularity of `equinox` and adjusting accordingly - however, I'd love to see a bit more love officially from Google and the `flax` team as well. 
+It's good to see that maintainers of the `jax` ecosystem are realizing the popularity of `equinox` and adjusting accordingly - however, I'd love to see a bit more love officially from Google and the `flax` team as well.
 
-If you want to try out `JAX` - it's not even a question. Use `equinox`. You'll thank me.
+If you want to try out `jax` - it's not even a question. Use `equinox`. You'll thank me.
 
 
 > "I've been using `equinox` for a few months now and I've never felt better. I have more energy. My skin is clearer. My eye sight has improved." 
@@ -422,18 +415,18 @@ If you want to try out `JAX` - it's not even a question. Use `equinox`. You'll t
 
 ### Sharp edges
 
-Due to some of the API design decisions and `XLA` restrictions, `JAX` has some "sharp edges" that you should be careful of. The well-written documentation explains this very concisely:
+Due to some of the API design decisions and `XLA` restrictions, `jax` has some "sharp edges" that you should be careful of. The well-written documentation explains this very concisely:
 
 [Common Gotchas in Jax.](https://jax.readthedocs.io/en/latest/notebooks/Common_Gotchas_in_JAX.html)
 
-So go give that a read atleast once before using `JAX`. It'll save you a lot of time and energy (as RTFM-ing always does).
+So go give that a read atleast once before using `jax`. It'll save you a lot of time and energy (as RTFM-ing always does).
 
 ## Conclusion
 
-This blogpost was to correct the often-parotted myth that `PyTorch` is simply the best for any real research workloads - especially on GPUs. That simply isn't the case anymore.
+This blogpost was to correct the often-parotted myth that `torch` is simply the best for any real research workloads - especially on GPUs. That simply isn't the case anymore.
 
-Infact, I'd go as far as to argue that porting all `Torch` code to `JAX` would be *immensely* beneficial to the field as a whole. These are not minor features - having autoparallelization, reproducibility, a clean functional API etc. would be a godsend for a lot of research codebases.
+Infact, I'd go as far as to argue that porting all `torch` code to `jax` would be *immensely* beneficial to the field as a whole. These are not minor features - having autoparallelization, reproducibility, a clean functional API etc. would be a godsend for a lot of research codebases.
 
-So if you want to make this field a little bit better, consider rewriting your codebases in `JAX`.
+So if you want to make this field a little bit better, consider rewriting your codebases in `jax`.
 
-Shoutout to [Patrick Kidger](https://kidger.site/) as well for developing `equinox`. If you're coming from `PyTorch`, I cannot recommend it enough!
+Shoutout to [Patrick Kidger](https://kidger.site/) as well for developing `equinox`. If you're coming from `torch`, I cannot recommend it enough!

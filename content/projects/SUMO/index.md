@@ -5,12 +5,11 @@ toc: false
 readTime: true
 autonumber: false
 showTags: false
-hideBackToTop: true
 breadcrumbs: true
 date: "2021-10-30"
 ---
 
-# Introduction
+## Introduction
 
 This project is about scaling Vision Transformers (ViTs) and Convolutional Neural Networks (ConvNets) for full self-driving.
 
@@ -28,7 +27,7 @@ I used the [`ConvNext`](https://arxiv.org/abs/2201.03545) model as the base mode
 
 For containerization, I used `Docker` and `Singularity` for creating the container images. The images were then pushed to the Singularity cloud build where they could be cached and downloaded whenever a training run commences.
 
-## Result
+## Results
 
 This is a sample predicted trajectory of the model on a validation sample:
   

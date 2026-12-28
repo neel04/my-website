@@ -5,15 +5,12 @@ toc: true
 readTime: true
 autonumber: false
 showTags: false
-hideBackToTop: true
 breadcrumbs: true
 date: "2023-02-15"
 math: true
 ---
 
-</aside>
-
-# Abstract
+## Abstract
 
 OOD (Out-of-distribution) generalization has been an unsolved problem for Deep Learning. While self-attention based variants have taken great strides in being able to recover the [underlying structured representations](https://thegradient.pub/othello/) in the data, They lack a key component if they are to achieve arbitrary generalization - adaptive computation and strong priors.
 
@@ -21,15 +18,14 @@ This project presents preliminary results of the attempt to generalize the ideas
 
 The biggest challenge this line of approach faces is stability. As the dynamics of the task become harder, the approximation learnt by the NN has to become more stable - otherwise they risk compounding errors with more and more iterations. This report highlights some of the ideas used in prior literature to combat this as well as integrate some novel ideas to attempt in making these models maximally stable - even if we fall short of completely solving the problem.
 
-<aside>
-<b>Note:</b> Further work needs to be done to better understand the viability and scalability of this direction.
+{{< note >}}
+Further work needs to be done to better understand the viability and scalability of this direction.
 
 Due to financial and time constraints (I'm broke) we couldn't do thorough ablations. So take all hypotheses with a grain of salt. That said, a lot of my opinions are guided by experiments that didn't make it here - so feel free to contact me. Details are given at the end of this document.
+{{< /note >}}
 
-</aside>
 
-
-## Related Work
+## Related work
 
 This section is a rapid-fire primer on the work done by [Bansal et al.](https://arxiv.org/abs/2202.05826) and [Kaizer et al.](https://arxiv.org/abs/1511.08228) for embedding adaptive-computational properties in recurrent styled models.
 
@@ -44,7 +40,7 @@ Bansal and Schwarzschild in their paper [demonstrated](https://twitter.com/arpit
 
 This was achieved by using the **same** network and applying it multiple times iteratively. Such a formulation is similar to [DEQs (Deep-equilibrium Networks)](https://arxiv.org/abs/1909.01377), but even simpler and more scalable. This is recursively performed for a maximum bound of `max_iters: int` iterations. It is expected the the model learns to extrapolate both **iteration-wise** and **length-wise,** if it's to OOD generalize at all.
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="DTNet_dig.png">
 </div>
@@ -53,7 +49,7 @@ This was achieved by using the **same** network and applying it multiple times i
 
 This paper however utilizes vanilla CNNs inspired from a [ResNet](https://arxiv.org/abs/1512.03385) block. While the inductive biases integrated by convolutions are helpful, they are ill-suited for arbitrary seq2seq tasks. This is where `ReAct` comes in.
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled.png">
 </div>
@@ -62,7 +58,7 @@ This paper however utilizes vanilla CNNs inspired from a [ResNet](https://arxiv.
 
 Through this simple idea, they were able to gain OOD length-extrapolation on a variety of tasks. From Maze-solving, to prefix sums and even chess!
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled 1.png">
 </div>
@@ -91,7 +87,7 @@ Fig 4. Diagram of <code>ReAct</code>. Here, <code>+</code> denotes vector additi
 
 While the original ideas was envisioned as a short weekend project to swap out the `nn.Conv1d` layers to `nn.MultiHeadAttention` layers, more techniques and tricks were required to get it to work. There were some interesting results - such as self-attention being next-to-useless as well as the model being resistant to overfitting/memorisation. I will elaborate on those changes below.
 
-### A Lighter Attention - `LiteAttention`
+### A lighter attention: `LiteAttention`
 
 One of the most counterintuitive findings of this (short) project was how **ineffective** Multi-head self-attention is, especially for OOD generalization. The problem with MHSA is simple - ***it works too well!***
 
@@ -147,7 +143,7 @@ Fig 6. code for <code>n+k</code> loop. Adversarial perturbation actually modifie
 
 This code however has a subtle bug: notice that both $n \sim U(0, \\text{max\\_iters})$ and $k \sim U(1, \\text{max\\_iters} - n + 1)$. The sum of 2 randomly drawn variables from a uniform distribution is **NOT** uniform - rather its **Gaussian.** And because of our bounds, its resembled the truncated half of the gaussian:
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled%203.png">
 </div>
@@ -175,7 +171,7 @@ The `recall` mechanism introduced by [*Kaiser et al.*](https://arxiv.org/abs/151
 
 That's because there are no explicit constraint put on the architecture to be Lyapunov stable. However, due to the `n + k` training loop, SGD learns to (approximately) be somewhat stable and converge to equilibrium. This may need to be reinforced for future work, but for these tasks it's adequate.
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled%205.png">
 </div>
@@ -195,7 +191,7 @@ Fig 9. Loop executed for 1 forward pass to perform <code>iters_to_do</code> iter
 </figcaption>
 </figure>
 
-## Adversarial Perturbation
+## Adversarial perturbation
 
 In an attempt to guide the model towards learning a more explicit error correction methodology and aid the `n + k` training loop, we introduce "*Adversarial* Perturbation”. Effectively, when we iterate the `recur_block,` we get an intermediate representation which is passed to the next iteration. That iteration is termed `interim_thought`.
 
@@ -232,7 +228,7 @@ Fig 10. Simplified snippet of the loop that skips the backprop steps and the log
 
 And here is a sample of few of the distributions generated during training, as reported in the WandB. This is for $n = 2$ and $n=4$ respectively. These are the distribution of errors on single **batch** of sequences as handled by the model. Due to the stochastic nature of the process, the distribution fluctuates around quite a bit:
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="media_images_Errors_Distribution_111_ec94f9b4fc2b7197b917.png">
 <div>
@@ -242,7 +238,7 @@ Fig 11. Distribution of errors on a batch of sequences. <code> n = 2</code>
 </figure>
 
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="media_images_Errors_Distribution_53_0dcfa4bb35be46b1b5e7.png">
 </div>
@@ -251,12 +247,11 @@ Fig 12. Distribution of errors on a batch of sequences. <code> n = 4</code>
 </figcaption>
 </figure>
 
-<aside>
-<b>NOTE:</b> Adversarial perturbation is required only for complex tasks such as <code>bAdd</code> (binary addition). It isn't needed for simpler tasks like <code>prefix_sums</code> and <code>reverse string</code>
+{{< note >}}
+Adversarial perturbation is required only for complex tasks such as `bAdd` (binary addition). It isn't needed for simpler tasks like `prefix_sums` and `reverse string`.
+{{< /note >}}
 
-</aside>
-
-### Curriculum Learning
+### Curriculum learning
 
 We also utilise simple curriculum learning - the length/complexity of the input sequence is ramped up. We start off with some length defined by `lower_b` and slowly increment it until its equal to `upper_b`. Increments happen when the model is able to achieve an element accuracy of $\geq 98\%$ on the current curriculum.
 
@@ -289,7 +284,7 @@ Somewhat surprisingly, the network is actually **worse** when provided alternati
 
 I tested on 3 tasks: `prefix_sums`, `reverse_string` and `binary_addition`.
 
-### Prefix Sums
+### Prefix sums
 
 Prefix sums are a kinda of rolling parity, where at each index of the target sequence you evaluate the parity of all the elements from the source sequence proceeding that index. For researchers familiar with MI, this is similar to the [tracr-xproportion](https://arxiv.org/pdf/2301.05062.pdf) task, except with parity 🙂
 
@@ -328,7 +323,7 @@ Here, the model is able to hold its own when in OOD regime. Compared to transfor
 
 But the core problem is the lack of an ACT mechanism - which gurantees that for most tasks, OOD generalization is next to impossible if the computation required grows monotonic. While `ReAct` is a rough attempt for integrating such a mechanism, more work needs to be done to be able to scale it well and beyond.
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled%209.png">
 </div>
@@ -339,7 +334,7 @@ Fig 13. Again, standard transformers show 0 ability to generalize OOD. <code>ReA
 
 ### Reverse string
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="Untitled%2010.png">
 </div>
@@ -351,11 +346,11 @@ Here, you can see the model is able to extrapolate both **iteration-wise** and *
 
 I believe the perfect extrapolation ($100\%$ sequence accuracy) is due to the dynamics of the task being relatively simpler - as compared to "harder” tasks like binary addition which suffers from some accumulating errors.
 
-### Binary Addition
+### Binary addition
 
 Here, `ReAct` successfully extrapolate 2 digits OOD that is the validation set. However, after 5 digits OOD we start seeing a problem:
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="b_add_test_Acc.png">
 </div>
@@ -363,7 +358,7 @@ Here, `ReAct` successfully extrapolate 2 digits OOD that is the validation set. 
 
 The highest "Sequence Accuracy” (whole string match) is about $67\%$. On the other hand, the elementwise accuracy on the test set reveals the full picture:
 
-<figure>
+<figure class="img-paper">
 <div class="img-container">
 <img src="badd_test_elem_acc.png">
 </div>
@@ -371,7 +366,7 @@ The highest "Sequence Accuracy” (whole string match) is about $67\%$. On the o
 
 Where it achieves $96\%$ elemwise accuracy. 
 
-# Limitations
+## Limitations
 
 This reveals a problem - when the dynamics of a task get too complex, then it becomes harder for the network to correct errors. This can affect its ability to generalize arbitrarily both iteration-wise and complexity-wise. While the performance here still far outperforms the generalization capabilities of vanilla transformers, that's a low bar.
 
@@ -385,7 +380,7 @@ One method to fix this is to use something like “iteration-priming”. Basical
 
 However, as always, actual testing and experimentation needs to be done here 🙂 "Talk is cheap, results are hard"…
 
-# Credits
+## Credits
 
 A lot of credit goes to Avi Schwarzschild and Arpit Bansal whose work this project is based upon. The code I used is directly derived from their amazing repository - you can check it out [here!](https://github.com/aks2203/deep-thinking)
 
