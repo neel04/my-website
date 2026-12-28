@@ -398,10 +398,10 @@ I know this is a controversial opinion simply because a lot of resources have be
 
 <figure class="img-paper">
 <div class="img-container">
-<img src="eqxvsflax.png">
+<img src="eqxvsflax.png" alt="The Equinox FAQ compares how Equinox and Flax handle PyTrees, Jax transformations and bound methods.">
 </div>
 <figcaption>
-<code>equinox</code>  vs.  <code>flax</code>: as neatly summarized in the <a href="url">equinox docs</a>.
+<code>equinox</code> vs. <code>flax</code>, as summarized in the <a href="https://docs.kidger.site/equinox/faq/#flax">Equinox FAQ</a>.
 </figcaption>
 </figure>
 
