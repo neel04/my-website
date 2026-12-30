@@ -1,5 +1,6 @@
 ---
 title: "SUMO"
+aliases: ["/my-website/projects/sumo/"]
 summary: "Scaling ViTs and ConvNets for Full Self-Driving"
 toc: false
 readTime: true

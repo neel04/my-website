@@ -1,5 +1,6 @@
 ---
 title: "ASURA"
+aliases: ["/my-website/projects/asura/", "/my-website/projects/ASURA/"]
 summary: "Asymptotically Universal Recursive Architecture"
 toc: true
 readTime: true
@@ -548,7 +549,7 @@ If you found this technical report useful, you can cite us by:
   author       = {Neel Gupta},
   year         = {2025},
   howpublished = {Project Page},
-  url          = {https://neel04.github.io/my-website/projects/ASURA/}
+  url          = {https://neel04.github.io/projects/asura/}
 }
 ```
 

@@ -1,4 +1,4 @@
-baseURL = "https://neel04.github.io/my-website/"
+baseURL = "https://neel04.github.io/"
 languageCode = 'en-us'
 title = 'Neel Gupta'
 theme = 'typo'
@@ -59,15 +59,15 @@ url = "https://www.lomography.com/homes/neel04"
 # Main menu pages
 [[params.menu]]
 name = "home"
-url = "/my-website/"
+url = "/"
 
 [[params.menu]]
 name = "projects"
-url = "/my-website/projects"
+url = "/projects/"
 
 [[params.menu]]
 name = "blog"
-url = "/my-website/blog/"
+url = "/blog/"
 
 # Syntax highligth on code blocks
 [markup]
@@ -88,7 +88,7 @@ unsafe = true
 # Giscus comments
 [params.giscus]
 enable = false
-repo = "neel04/my-website"
+repo = "neel04/neel04.github.io"
 repoid = "R_kgDOMWylMg"
 category = "General"
 categoryid = "categoryId"

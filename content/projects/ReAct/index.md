@@ -1,5 +1,6 @@
 ---
 title: "ReAct"
+aliases: ["/my-website/projects/react/"]
 summary: "Recurrence for Adaptive Computation"
 toc: true
 readTime: true

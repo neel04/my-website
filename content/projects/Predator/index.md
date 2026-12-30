@@ -1,5 +1,6 @@
 ---
 title: "PrEDAtor"
+aliases: ["/my-website/projects/predator/"]
 summary: "Pretrained Encoder-Decoder Architecture for Comma-200k"
 description: "Experiments to maximize segmentation performance on the Comma FSD dataset while keeping parameter count low."
 toc: false

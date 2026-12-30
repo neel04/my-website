@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ .Page.Title }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    <script>
+      const target = new URL(document.querySelector('link[rel="canonical"]').href);
+      target.search = location.search;
+      target.hash = location.hash;
+      location.replace(target.href);
+    </script>
+    <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+  </head>
+  <body><a href="{{ .Permalink }}">Continue to {{ .Page.Title }}</a></body>
+</html>

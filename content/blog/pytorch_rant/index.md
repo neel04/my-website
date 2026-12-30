@@ -1,6 +1,7 @@
 ---
 title: "PyTorch is dead. Long live Jax."
 linkTitle: "pytorch-rant"
+aliases: ["/my-website/blog/pytorch_rant/"]
 summary: "The future of deep learning frameworks"
 toc: true
 readTime: true
